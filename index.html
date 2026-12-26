@@ -1387,7 +1387,7 @@ function startMatch(kind, n = save.match) { if (!fade.busy) fade.to(() => beginM
 function beginMatch(kind, n = save.match) {
   faceGoal(ui.heading); ui.close(); clearMatch(); const ladder = kind === 'career' || kind === 'replay', boss = ladder && n % BOSS_EVERY === 0;
   const opp = boss ? SUPERSTAR_BOSSES[n / BOSS_EVERY - 1] : CLUB_STRIKERS[ladder ? (n - 1 - Math.floor(n / BOSS_EVERY)) % CLUB_STRIKERS.length : Math.floor(Math.random() * CLUB_STRIKERS.length)];
-  Object.assign(G, { mode: 'playing', kind, match: n, opp, boss, total: ladder ? 5 : 10, need: ladder ? (boss || n > 6 ? 3 : 2) : 0, shots: 0, saves: 0, goals: 0, results: [], earned: 0, diff: ((n - 1) / (MAX_MATCH - 1)) ** 0.7, dive: 0, cool: 0, slow: 0, shot: null, timers: [], outcome: null });
+  Object.assign(G, { mode: 'playing', kind, match: n, opp, boss, total: ladder ? 5 : 10, need: ladder ? 3 : 0, shots: 0, saves: 0, goals: 0, results: [], earned: 0, diff: ((n - 1) / (MAX_MATCH - 1)) ** 0.7, dive: 0, cool: 0, slow: 0, shot: null, timers: [], outcome: null });
   setTime(timeFor(n));
   striker = makePlayer(opp.look, opp.num); const kit = opp.look; for (let i = 0; i < 3; i++) wall.push(makePlayer({ ...kit, skin: [0xd6a27a, 0x7d5237, 0xf0c4a2][i], hair: [0x1b1410, 0x120d0a, 0xb07a3a][i], style: ['short', 'buzz', 'curly'][i], beard: 0, big: 0.98 }, [4, 5, 6][i]));
   if (boss) { // intro: the legend stands in front of the player under a floating banner
