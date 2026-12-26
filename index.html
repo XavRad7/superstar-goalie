@@ -152,7 +152,7 @@ const SUPERSTAR_BOSSES = [
   // All-time legends
   { id: 'beckham', name: 'DAVID BECKHAM', short: 'BECKHAM', num: 7, sig: 'The banana free kick', mode: 'free', shots: ['curler', 'curler', 'curler', 'dip'], T: 0.98, curve: 1.45, feint: 0.05, look: { shirt: 0xd3142b, trim: 0xffffff, shorts: 0xffffff, skin: 0xf0c4a2, hair: 0xe0bd6a, style: 'long' } },
   { id: 'ronaldinho', name: 'RONALDINHO', short: 'RONALDINHO', num: 10, sig: 'Tricky dippers and feints', mode: 'mix', shots: ['dip', 'dip', 'chip', 'curler'], T: 1, curve: 1.1, feint: 0.6, look: { shirt: 0xffdc2e, trim: 0x139a4a, shorts: 0x1c50c8, skin: 0x8a5a3a, hair: 0x1b1410, style: 'pony' } },
-  { id: 'carlos', name: 'ROBERTO CARLOS', short: 'R. CARLOS', num: 3, sig: 'Impossible outside-foot swerve', mode: 'free', shots: ['outside', 'outside', 'outside', 'power'], T: 0.92, curve: 1.25, feint: 0, look: { shirt: 0xf7f5ff, trim: 0x6a4fc0, shorts: 0xf7f5ff, skin: 0x8a5a3a, hair: 0x2a1c14, style: 'bald' } },
+  { id: 'carlos', name: 'ROBERTO CARLOS', short: 'R. CARLOS', num: 3, sig: 'Impossible outside-foot swerve', mode: 'free', shots: ['outside', 'outside', 'outside', 'power'], T: 1, curve: 0.95, feint: 0, look: { shirt: 0xf7f5ff, trim: 0x6a4fc0, shorts: 0xf7f5ff, skin: 0x8a5a3a, hair: 0x2a1c14, style: 'bald' } },
   { id: 'juninho', name: 'JUNINHO PERNAMBUCANO', short: 'JUNINHO', num: 8, sig: 'Wild knuckleballs', mode: 'free', shots: ['knuckle', 'knuckle', 'knuckle', 'dip'], T: 0.98, curve: 1, wob: 1.35, feint: 0, look: { shirt: 0xffffff, trim: 0x1c3fae, shorts: 0xffffff, skin: 0xd6a27a, hair: 0x2a1c14, style: 'short' } },
   { id: 'maradona', name: 'DIEGO MARADONA', short: 'MARADONA', num: 10, sig: 'Tight-angle curlers', mode: 'mix', wide: 1, shots: ['curler', 'curler', 'dip', 'chip'], T: 0.94, curve: 1.2, feint: 0.4, look: { shirt: 0xffffff, trim: 0x6fc0ee, stripes: 1, shorts: 0x14203f, skin: 0xd6a27a, hair: 0x1b1410, style: 'afro', big: 0.93 } },
   { id: 'cristiano', name: 'CRISTIANO RONALDO', short: 'RONALDO', num: 7, sig: 'The tomahawk knuckleball', mode: 'mix', shots: ['knuckle', 'knuckle', 'power', 'corner'], T: 0.88, curve: 1, wob: 1.2, feint: 0.3, look: { shirt: 0xc8102e, trim: 0x0f7a3c, shorts: 0xc8102e, skin: 0xd9a57c, hair: 0x1f1712, style: 'spike', big: 1.05 } },
@@ -491,6 +491,25 @@ function fitText(g, str, x, y, size, maxW, { color = '#fff', align = 'center', w
   g.fillStyle = color; g.fillText(str, x, y); g.shadowBlur = 0;
 }
 
+/** Simple brand marks for the ad boards, each drawn in a 24 x 24 box. c = ink colour, b = board colour. */
+const LOGOS = {
+  'NIKE': (g) => { g.translate(-4.5, -3); g.scale(1.25, 1.25); g.fill(new Path2D('M24 7.8L6.44 15.28C4.99 15.89 3.76 16.2 2.77 16.2C1.65 16.2.84 15.81.34 15.02C.02 14.52-.07 13.88.06 13.11C.19 12.33.53 11.5 1.09 10.63C1.56 9.92 2.32 8.98 3.39 7.83C3.02 8.42 2.76 9.04 2.61 9.67C2.33 10.87 2.58 11.75 3.36 12.31C3.74 12.57 4.25 12.7 4.9 12.7C5.43 12.7 6.01 12.61 6.67 12.45Z')); },
+  'ADIDAS': (g) => { for (const [x, top] of [[0.5, 14.6], [7, 9.4], [13.5, 4.2]]) { const h = 21 - top, k = 0.577; g.beginPath(); g.moveTo(x + 4.6, 21); g.lineTo(x + 10, 21); g.lineTo(x + 10 - h * k, top); g.lineTo(x + 5.3 - h * k, top + 2.7); g.fill(); } },
+  'REEBOK': (g) => { for (const p of ['M11.9 3L15.6 9.6L9.6 13.2L6.9 12.2Z', 'M16.4 11L24 21L14.6 21C13.7 18.6 12.3 16.6 10.2 14.9Z', 'M6.1 13.6C9 15.2 10.9 17.6 11.6 21L.2 21C3.9 19.6 5.6 17.2 6.1 13.6Z']) g.fill(new Path2D(p)); },
+  'UNDER ARMOUR': (g, c) => { g.lineWidth = 3.2; g.strokeStyle = c; g.beginPath(); g.moveTo(3, 2.5); g.bezierCurveTo(3, 21, 21, 21, 21, 2.5); g.moveTo(3, 21.5); g.bezierCurveTo(3, 3, 21, 3, 21, 21.5); g.stroke(); },
+  'FILA': (g, c) => { g.fillStyle = '#e4002b'; g.beginPath(); g.roundRect(2.5, 2, 19, 6.2, [3, 3, 0, 0]); g.fill(); g.fillStyle = c; g.beginPath(); g.roundRect(2.5, 9.6, 6.6, 12.4, [0, 0, 0, 2.5]); g.fill(); g.beginPath(); g.roundRect(8.6, 9.6, 11, 5, [0, 0, 2.5, 0]); g.fill(); },
+  'PUMA': (g) => { g.fill(new Path2D('M23.8 2.2C22.9 3.1 22.4 4 21.6 4.5C20.9 4.2 20 4.2 19 4.7C16.6 5.9 15.2 7.6 13 8.8C10.6 10.1 7.6 10.2 5.6 12.2C4.2 13.6 3.9 15.7 2.6 17.4C2 18.2 1 18.7.2 18.4C.5 19.7 2.2 19.7 3.4 18.4C4.7 17 4.9 15.2 6.2 14.2C6.7 15.6 6 16.7 5.4 18C5 18.9 5 20 5.2 21.8L7.2 21.8C7 20.4 7.3 19.6 8.2 18.6C9.6 17 10.6 15.6 13 14.8C14.2 14.4 15.4 14.2 16.2 13.4C17.4 14.4 18.2 15.6 19.8 16.4L20.8 15.2C19.6 14.2 18.8 12.8 18.4 11.2C19.2 9.8 19.6 8.8 20.6 8.2C21.6 8.5 22.6 8.4 23.4 7.4C23.8 6.4 23.3 5.4 22.8 4.8C23.4 4 23.8 3.2 23.8 2.2Z')); },
+  'NEW BALANCE': (g, c, b) => { g.fill(new Path2D('M4.6 20L8.6 4L13.4 4L16.6 12.4L18.7 4L23.6 4L19.6 20L14.8 20L11.6 11.6L9.5 20Z')); g.fillStyle = b; for (let i = 0; i < 4; i++) g.fillRect(0, 6.2 + i * 3.4, 10.6 - i * 0.85, 1.25); g.fillStyle = c; for (let i = 0; i < 4; i++) g.fillRect(3.4 - i * 0.85, 4.4 + i * 3.4, 4, 1.8); },
+  'CONVERSE': (g, c) => { g.lineWidth = 1.7; g.strokeStyle = c; g.beginPath(); g.arc(12, 12, 10.6, 0, 7); g.stroke(); g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 3.3 : 8.6; g.lineTo(12 + Math.cos(a) * r, 12 + Math.sin(a) * r); } g.fill(); },
+  'by DANNY': (g, c, b) => { g.beginPath(); g.arc(12, 12, 11, 0, 7); g.fill(); g.fillStyle = g.strokeStyle = b; g.lineWidth = 1.5; const P = (i, r) => [12 + Math.cos(i * Math.PI * 0.4 - Math.PI / 2) * r, 12 + Math.sin(i * Math.PI * 0.4 - Math.PI / 2) * r]; g.beginPath(); for (let i = 0; i < 5; i++) g.lineTo(...P(i, 4.6)); g.fill(); g.beginPath(); for (let i = 0; i < 5; i++) { g.moveTo(...P(i, 4)); g.lineTo(...P(i, 11)); } g.stroke(); },
+};
+/** One ad: the logo, then the name, centred together. */
+function drawAd(g, [name, bg, fg], y, w, h) {
+  const s = h * 0.86, gap = 24, room = w - 150 - s - gap; g.font = `900 96px ${FONT}`; const tw = Math.min(room, g.measureText(name).width), x = (w - s - gap - tw) / 2;
+  g.save(); g.translate(x, y + (h - s) / 2); g.scale(s / 24, s / 24); g.fillStyle = fg; LOGOS[name]?.(g, fg, bg); g.restore();
+  fitText(g, name, x + s + gap + tw / 2, y + h / 2 + 4, 96, tw + 2, { color: fg });
+}
+
 /* -------------------------------------------------------------- 5. STADIUM */
 const PITCH_X = 23, FAR = GZ - 54;                             // half width of the pitch, far goal line
 const sky = (() => {
@@ -574,7 +593,7 @@ const flashSpots = [];                                       // seats where came
   crowd.frustumCulled = false; scene.add(crowd);
 
   // Perimeter ad boards: one texture atlas, one mesh.
-  const tex = canvasTexture(1024, ADS.length * 112, (g, w) => ADS.forEach(([t, bg, fg], i) => { g.fillStyle = bg; g.fillRect(0, i * 112, w, 112); g.fillStyle = fg; g.globalAlpha = 0.35; for (const x of [0, w - 46]) { g.beginPath(); g.moveTo(x + 14, i * 112); g.lineTo(x + 46, i * 112); g.lineTo(x + 32, i * 112 + 112); g.lineTo(x, i * 112 + 112); g.fill(); } g.globalAlpha = 1; fitText(g, t, w / 2, i * 112 + 60, 96, w - 130, { color: fg }); }));
+  const tex = canvasTexture(1024, ADS.length * 112, (g, w) => ADS.forEach(([t, bg, fg], i) => { g.fillStyle = bg; g.fillRect(0, i * 112, w, 112); g.fillStyle = fg; g.globalAlpha = 0.35; for (const x of [0, w - 46]) { g.beginPath(); g.moveTo(x + 14, i * 112); g.lineTo(x + 46, i * 112); g.lineTo(x + 32, i * 112 + 112); g.lineTo(x, i * 112 + 112); g.fill(); } g.globalAlpha = 1; drawAd(g, ADS[i], i * 112, w, 112); }));
   const pos = [], uv = [], N = ADS.length; let k = 0;
   const board = (x, z, ang, len, h) => { const c = Math.cos(ang) * len / 2, s = Math.sin(ang) * len / 2, i = k++ % N, v0 = 1 - (i + 1) / N, v1 = 1 - i / N, y0 = up(0.05), y1 = up(h), a = [x - c, z + s], b = [x + c, z - s];
     pos.push(a[0], y0, a[1], b[0], y0, b[1], b[0], y1, b[1], a[0], y0, a[1], b[0], y1, b[1], a[0], y1, a[1]); uv.push(0, v0, 1, v0, 1, v1, 0, v0, 1, v1, 0, v1); };
@@ -770,18 +789,19 @@ const banner = (() => {
 /** Things on the goal line turn toward the player and grow a little in the far corners, so they never look edge-on or tiny. */
 const faceEye = x => Math.atan2(-x, -GZ) * 0.9, cornerSize = x => Math.sqrt(Math.hypot(x, GZ) / -GZ);
 
-/** Shot preview: a glowing dotted path plus a ring where the ball will arrive. The ring closes as the ball gets near. */
+/** Shot path. Normal and Pro: dots only where the ball has already been, so its curve shows but not where it will land.
+    Easy: dots ahead of the ball plus a ring where it will arrive, closing as the ball gets near. */
 const guide = (() => {
   const N = 34, pos = new Float32Array(N * 3), k = new Float32Array(N); for (let i = 0; i < N; i++) k[i] = i / (N - 1);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aK', new THREE.BufferAttribute(k, 1));
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uU: { value: 0 }, uA: { value: 0 }, uC: { value: new THREE.Color() }, uScale: fx.mat.uniforms.uScale },
-    vertexShader: 'attribute float aK; uniform float uU,uScale; varying float v; void main(){ v=aK>uU?1.:0.; vec4 mv=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=v*max(3.,(.2+.14*aK)*uScale/max(-mv.z,.1)); }',
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uU: { value: 0 }, uAhead: { value: 0 }, uA: { value: 0 }, uC: { value: new THREE.Color() }, uScale: fx.mat.uniforms.uScale },
+    vertexShader: 'attribute float aK; uniform float uU,uAhead,uScale; varying float v; void main(){ v=uAhead>.5?step(uU,aK):step(aK,uU-.02); vec4 mv=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=v*max(3.,(.2+.14*aK)*uScale/max(-mv.z,.1)); }',
     fragmentShader: 'uniform vec3 uC; uniform float uA; varying float v; void main(){ float r=length(gl_PointCoord-.5)*2.; if(v<.5||r>1.) discard; gl_FragColor=vec4(mix(vec3(1.),uC,smoothstep(.2,.7,r)),uA*(1.-smoothstep(.55,1.,r))); }' });
   const dots = new THREE.Points(g, mat); dots.frustumCulled = false; dots.renderOrder = 10; dots.visible = false; scene.add(dots);
   const mk = (a, b, o) => { const m = new THREE.Mesh(new THREE.RingGeometry(a, b, 40), new THREE.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, depthTest: false })); m.renderOrder = 11; m.visible = false; scene.add(m); return m; };
   const mark = mk(0.3, 0.36, 0.95), close = mk(0.32, 0.36, 0.7), p = new V3(); let size = 1;
   return {
-    show(shot, alpha) { for (let i = 0; i < N; i++) { shotPos(shot, i / (N - 1), p); pos.set([p.x, p.y, p.z], i * 3); } g.attributes.position.needsUpdate = true; mat.uniforms.uC.value.set(shot.color); mat.uniforms.uA.value = alpha; dots.visible = alpha > 0; this.ring(shot.tx, shot.ty, shot.color, 0); },
+    show(shot, alpha, ahead) { mat.uniforms.uAhead.value = ahead ? 1 : 0; for (let i = 0; i < N; i++) { shotPos(shot, i / (N - 1), p); pos.set([p.x, p.y, p.z], i * 3); } g.attributes.position.needsUpdate = true; mat.uniforms.uC.value.set(shot.color); mat.uniforms.uA.value = alpha; dots.visible = alpha > 0; if (ahead) this.ring(shot.tx, shot.ty, shot.color, 0); },
     ring(x, y, color, u) { for (const m of [mark, close]) { m.visible = true; m.position.set(x, y, GZ - 0.02); m.rotation.y = faceEye(x); m.material.color.set(color); } size = cornerSize(x) * 0.8; mark.scale.setScalar(size); close.scale.setScalar(size * (1 + (1 - u) * 2.2)); },
     progress(u, fade) { mat.uniforms.uU.value = u; mat.uniforms.uA.value = Math.max(0, mat.uniforms.uA.value - fade); close.scale.setScalar(size * (1 + (1 - u) * 2.2)); },
     hide() { dots.visible = mark.visible = close.visible = false; },
@@ -1273,7 +1293,7 @@ const SCREENS = {
     u.button('lensUp', 0, 9.5, W, H, { label: 'LENS SPACING +', sub: `Now ${S.lens} of 12`, enabled: S.lens < 12 }, again(() => S.lens++));
     u.button('ipd', 23, 9.5, W, H, { label: '3D DEPTH', sub: ['Off', 'Small', 'Normal', 'Big'][S.ipd], color: '#ff8be0' }, again(() => S.ipd = (S.ipd + 1) % 4));
     u.button('zoom', -23, -1.5, W, H, { label: 'VIEW WIDTH', sub: ['Narrow', 'Normal', 'Wide', 'Extra wide'][S.zoom], color: '#ff8be0' }, again(() => S.zoom = (S.zoom + 1) % 4));
-    u.button('level', 0, -1.5, W, H, { label: 'DIFFICULTY', sub: ['Easy: slower shots', 'Normal', 'Pro: faster, less help'][S.level], color: '#ff9a3d' }, again(() => S.level = (S.level + 1) % 3));
+    u.button('level', 0, -1.5, W, H, { label: 'DIFFICULTY', sub: ['Easy: slower, shows where to look', 'Normal: no aim ring', 'Pro: faster, no aim ring'][S.level], color: '#ff9a3d' }, again(() => S.level = (S.level + 1) % 3));
     u.button('auto', 23, -1.5, W, H, { label: 'AUTO POWER DIVE', sub: S.autoDive ? 'On (no remote needed)' : 'Off (remote button only)', color: '#ff9a3d' }, again(() => S.autoDive = !S.autoDive));
     u.button('mute', -23, -12.5, W, H, { label: 'SOUND', sub: S.muted ? 'Off' : 'On', color: '#4dff8e' }, again(toggleMute));
     u.button('back', 0, -12.5, W, H, { label: 'BACK', color: '#cfe0ff' }, () => ui.open(G.mode === 'paused' ? 'paused' : 'title'));
@@ -1304,6 +1324,8 @@ let striker = null, wall = [], look = null, fresh = null;
 
 /* Everything a glove upgrade changes. */
 const reach = () => 0.5 + GLOVES[save.glove].size + save.size * 0.045;                                              // metres
+/** Only Easy shows where the ball will land. */
+const aimHelp = () => save.settings.level === 0;
 const saveRadius = () => reach() * (G.dive > 0 ? 1.75 : 1);
 const assistRadius = () => ([1.15, 0.85, 0.5][save.settings.level] + (save.magnet + GLOVES[save.glove].magnet) * 0.05 - G.diff * [0.1, 0.5, 0.35][save.settings.level]) * (G.dive > 0 ? 1.35 : 1);
 const diveCooldown = () => 13 - (save.dive + GLOVES[save.glove].dive) * 1.2;                                        // seconds
@@ -1337,7 +1359,7 @@ function planShot() {
   if (r.curve) s.curve = side * rand(...r.curve) * (o.curve ?? 1) * (free ? 1 : 0.5) * (Math.random() < 0.25 && r !== SHOTS.outside ? -0.8 : 1);
   if (!egg && Math.random() < 0.12) { s.frame = true; if (Math.random() < 0.5) { s.tx = side * (GOAL_W + POST); s.ty = up(rand(0.5, 2)); } else { s.tx = rand(-2.6, 2.6); s.ty = up(GOAL_H + POST); } }
   s.T = (free ? lerp(2.05, 1.3, d) : lerp(1.6, 1.02, d)) * r.T * (o.T ?? 1) * [1.3, 1, 0.84][S];
-  s.reveal = [0, lerp(0, 0.27, d), lerp(0.2, 0.42, d)][S];      // how far the ball travels before the landing ring appears
+  s.reveal = 0;      // the path is drawn from the moment of the kick
   s.wall = null;
   if (free) { // wall of three, 9.15 m from the ball, then lift the path until it clears their heads
     const L = Math.hypot(s.sx, GZ - s.sz), k = Math.min(9.15 / L, 0.5), nx = (GZ - s.sz) / L, nz = s.sx / L; s.wall = { x: lerp(s.sx, 0, k), z: lerp(s.sz, GZ, k), nx, nz };
@@ -1461,10 +1483,10 @@ function updateMatch(real, dt) {
     const e = clamp(k, 0, 1), end = 0.42 * striker.scale; striker.g.position.set(lerp(s.ax, s.sx - s.dx * end - s.dz * 0.14, e), GROUND + Math.abs(Math.sin(t * 13)) * 0.06, lerp(s.az, s.sz - s.dz * end + s.dx * 0.14, e));
     pose(striker, t * 13, s.stutter && t / s.run > 0.45 && t / s.run < 0.68 ? 0.25 : 0.85); const left = s.run - t; if (left < 0.24) { const q = 1 - left / 0.24; striker.legR.rotation.x = q < 0.55 ? lerp(0, 1.15, q / 0.55) : lerp(1.15, -0.9, (q - 0.55) / 0.45); striker.legL.rotation.x = 0; striker.armL.rotation.x = -0.9; }
     // Feint: shape to shoot one way and flash a fake ring there, then switch.
-    if (s.feint) { const side = -Math.sign(s.tx || 1); if (left < 0.75 && left > 0.2) { if (!s.feinted) { s.feinted = true; audio.play('feint'); } guide.ring(side * 2.4, up(0.9), 0xb08cff, 0.5 + 0.5 * Math.sin(t * 25)); striker.body.rotation.z = side * -0.25; } else { striker.body.rotation.z = 0; if (left <= 0.2) guide.hide(); } }
+    if (s.feint) { const side = -Math.sign(s.tx || 1); if (left < 0.75 && left > 0.2) { if (!s.feinted) { s.feinted = true; audio.play('feint'); } if (aimHelp()) guide.ring(side * 2.4, up(0.9), 0xb08cff, 0.5 + 0.5 * Math.sin(t * 25)); striker.body.rotation.z = side * -0.25; } else { striker.body.rotation.z = 0; if (left <= 0.2) guide.hide(); } }
     if (t >= s.run) { striker.body.rotation.z = 0; kick(); }
   } else if (G.phase === 'flight') {
-    const o = s.obj, m = o.m; s.u = Math.min(1, s.u + dt / s.T); shotPos(s, s.u, m.position); if (!s.shown && s.u >= s.reveal) { s.shown = true; guide.show(s, [1, 0.95, 0.4][save.settings.level] * lerp(1, 0.6, G.diff)); } guide.progress(s.u, real * [0.3, 0.5, 0.9][save.settings.level]);
+    const o = s.obj, m = o.m; s.u = Math.min(1, s.u + dt / s.T); shotPos(s, s.u, m.position); if (!s.shown && s.u >= s.reveal) { s.shown = true; guide.show(s, aimHelp() ? lerp(1, 0.6, G.diff) : 0.85, aimHelp()); } guide.progress(s.u, aimHelp() ? real * 0.3 : 0);
     if (!s.egg) { m.rotation.x += o.spin.x * dt * (s.wob ? 0.15 : 1); m.rotation.y += o.spin.y * dt; } else if (s.egg.id === 'banana') { m.rotation.z += dt * 9; m.rotation.y = Math.sin(t * 5) * 0.5; } else if (s.egg.id === 'wolfie') m.rotation.set(-0.15 + s.u * 0.3, 0, Math.sin(t * 6) * 0.18); else m.rotation.set(Math.cos(s.u * Math.PI * 6) * -0.4, 0, Math.sin(t * 12) * 0.12);
     const p = m.position, c = _c.set(s.color), big = p.z < -10 ? 0.6 : 0.4; for (let i = 0; i < (s.egg || s.r === SHOTS.power ? 3 : 2); i++) fx.emit(p.x + rand(-0.06, 0.06), p.y + rand(-0.06, 0.06), p.z - 0.05, rand(-0.3, 0.3), rand(-0.3, 0.3), rand(-0.6, 0), c.r, c.g, c.b, rand(0.25, 0.55), s.egg ? 0.35 : big, s.egg ? fx.SPARK : fx.GLOW, 1);
     if (G.boss || s.r === SHOTS.power) fx.emit(p.x, p.y, p.z, rand(-1, 1), rand(-1, 1), -1, 1, 0.7, 0.3, 0.4, 0.22, fx.SPARK, 1);
@@ -1574,7 +1596,7 @@ gloves.wear(); setTime(timeFor(save.match)); resize(); updateLaunchText(); setTi
 for (const b of [$('btnVR'), $('btnFlat')]) b.disabled = false;
 requestAnimationFrame(loop);
 
-if (location.hash.includes('debug')) window.SGV = { THREE, G, save, ui, view, drag, gyro, fx, audio, gloves, renderer, pool, SHOTS, SUPERSTAR_BOSSES, VICTORY_FINALES, finale, launch, startMatch, beginMatch, setTime, powerDive, tick, render, resize, shotPos, planShot, trigger, saveRadius, get striker() { return striker; }, get fps() { return fps; } };
+if (location.hash.includes('debug')) window.SGV = { THREE, G, save, ui, view, drag, ADS, drawAd, gyro, fx, audio, gloves, renderer, pool, SHOTS, SUPERSTAR_BOSSES, VICTORY_FINALES, finale, launch, startMatch, beginMatch, setTime, powerDive, tick, render, resize, shotPos, planShot, trigger, saveRadius, get striker() { return striker; }, get fps() { return fps; } };
 </script>
 </body>
 </html>
