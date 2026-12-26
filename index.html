@@ -1066,7 +1066,7 @@ const bananaGeo = build([[new THREE.TorusGeometry(0.42, 0.13, 7, 12, 2.3), 0xffe
 
 /* Projectile pool: made once, reused for every shot. */
 const pool = { ball: [], banana: [], wolfie: [], dunkin: [] };
-{ const geo = { ball: ballGeo, banana: bananaGeo, wolfie: catGeo({ fur: 0x59667c, dark: 0x3d4759, light: 0x7d8ba3, eye: 0xffc93d, fat: 1.32 }), dunkin: catGeo({ fur: 0xf58a2a, dark: 0xb04f10, light: 0xffd9a8, eye: 0x7dff6a, fat: 0.68, stripes: true }) }, count = { ball: 4, banana: 2, wolfie: 1, dunkin: 1 };
+{ const geo = { ball: ballGeo, banana: bananaGeo, wolfie: catGeo({ fur: 0x59667c, dark: 0x3d4759, light: 0x7d8ba3, eye: 0xffc93d, fat: 1.32 }), dunkin: catGeo({ fur: 0xf58a2a, dark: 0xb04f10, light: 0xffd9a8, eye: 0xfff02e, fat: 0.68, stripes: true }) }, count = { ball: 4, banana: 2, wolfie: 1, dunkin: 1 };
   for (const id in pool) for (let i = 0; i < count[id]; i++) { const m = new THREE.Mesh(geo[id], solid); m.visible = false; scene.add(m); pool[id].push({ id, m, vel: new V3(), state: 'off', r: id === 'ball' ? BALL_R : id === 'banana' ? 0.2 : 0.38, age: 0, spin: new V3() }); } }
 function takeProjectile(id) { const o = pool[id].reduce((a, b) => (b.state === 'off' && a.state !== 'off') || (b.state === a.state && b.age > a.age) ? b : a); o.state = 'spot'; o.age = 0; o.m.visible = true; o.m.rotation.set(0, 0, 0); o.m.scale.setScalar(1); return o; }
 
